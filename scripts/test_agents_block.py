@@ -23,6 +23,12 @@ class AgentsBlockTest(unittest.TestCase):
         path.write_text(text, encoding="utf-8")
         return path
 
+    def test_review_table_is_required_for_each_handoff(self) -> None:
+        rule = next(line for line in self.body if "Independent reviewer status" in line)
+        self.assertNotIn("once per PR", rule)
+        self.assertIn("Every time", rule)
+        self.assertIn("acceptance or another review", rule)
+
     def test_sync_appends_then_replaces_in_place(self) -> None:
         path = self.write("AGENTS.md", "# Repo\n\nlocal rule\n")
         self.assertEqual(ab.target_state(path, self.want), "missing")

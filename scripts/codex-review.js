@@ -171,6 +171,8 @@ for (const until = Date.now() + Number(o['--wait'] || 540) * 1000; !read(at('exi
 const code = Number(read(at('exit')))
 if (code !== 0) { fs.writeFileSync(at('seen'), 'yes'); die(code, `${read(at('out')).slice(-1500)}\n${read(at('log')).slice(-2500)}`) }
 const out = read(at('out')).trim()
+if (since || o['--pr']) printReview(JSON.parse(out))
+else console.log(out)
 if (o['--pr']) {
   const bodyLock = acquire(path.join(common, 'codex-review-body.lock'))
   const v = JSON.parse(out)
@@ -218,12 +220,13 @@ if (o['--pr']) {
   if (current.headRefOid !== head || current.baseRefOid !== pr.baseRefOid) die(2, 'PR moved while recording the review')
   fs.closeSync(bodyLock)
 }
-if (since || o['--pr']) {
-  const v = JSON.parse(out)
+
+function printReview(v) {
   const scope = since ? `Changes since ${since.slice(0, 12)}` : 'Whole PR'
-  const rows = v.findings.map(f => `| ${f.severity} ${f.title.replace(/\s+/g, ' ').replace(/\\/g, '\\\\').replace(/\|/g, '\\|')} | Open | Unresolved |`)
-  const beforeReply = 'Send ownerMessage in chat before a hand-back or approval question. Include the last whole-PR review, later commits and open findings. Count repeats and update statuses and verdicts first.'
-  const ownerMessage = ['**Independent reviewer status**', `- ${scope} at ${v.head.slice(0, 12)} — ${v.reviewer} (${rows.length} findings)`, '',
+  const cell = text => text.replace(/\s+/g, ' ').replace(/[&<>|`\\[\]*~_]/g, c => `&#${c.charCodeAt(0)};`)
+  const rows = v.findings.map((f, i) => `| ${i + 1} ${f.severity} ${cell(f.title)} | Open | Unresolved |`)
+  const beforeReply = 'Send the completed handoff in chat before each hand-back or request for acceptance or another review. Include the last whole-PR review, later commits and open findings. Count repeats and update statuses and verdicts first.'
+  const handoff = ['**Independent reviewer status**', `- ${scope} at ${v.head.slice(0, 12)} — ${v.reviewer} (${rows.length} findings)`, '',
     '| Finding | Status | Was it right? |', '| --- | --- | --- |', ...(rows.length ? rows : ['| No findings | — | — |'])].join('\n')
-  console.log(JSON.stringify({ beforeReply, ownerMessage, ...v }))
-} else console.log(out)
+  fs.writeFileSync(1, JSON.stringify({ beforeReply, handoff, ...v }) + '\n')
+}

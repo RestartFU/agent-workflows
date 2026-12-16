@@ -23,7 +23,7 @@ These lines are synced into repo `AGENTS.md` files by `scripts/agents_block.py`.
 - A finding needs a realistic trigger and a material effect. For libraries, include every use the public contract permits. Resolve correctness risks at any priority or hand back the assumption and consequence. A P2 fix may only change, narrow or delete code, never add state, timers, flags or layers. A fix that causes a new finding is reverted.
 - Review bots are advisory and start no round. Read them once on the final head, without waiting, and settle each open thread; a bot with no result yet is listed and does not block "ready".
 - Where the repo runs the Review record check, never report a PR ready or merge it until that check is green on the current head. Never hand-type a `Clean head` SHA. Only converge-pr or the review script writes it. Only the owner writes `owner-accepted <SHA>`. An owed device check blocks release. End the PR body with the agents and models that built it, e.g. "Built by Codex GPT-6.2 Sol".
-- **Send the review table in chat.** Before asking for acceptance or another review, or handing back a reviewed PR, start your message with **Independent reviewer status** and the findings table, once per PR. Complete `ownerMessage` if supplied. List the last whole-PR review (SHA, count), latest partial review (SHA, scope, count, repeats), fallbacks and each later commit (SHA, change, who checked it). Use columns Finding (severity and plain impact), Status (Fixed, Open, Follow-up, Fix undone or Rejected, plus "reported twice" for repeats), Was it right? (your verdict and why). Include those reviews and every other open finding. Keep the table even for zero findings. Put options and questions after it.
+- **Send the review table in chat.** Every time you hand back a reviewed PR or ask for acceptance or another review, open with **Independent reviewer status** and the findings table for each PR. Complete the `handoff` draft first. List the whole review (reviewer, SHA, count, fallback), other reviews (SHA, scope, count, repeats), published commits since (SHA, change, verifier), required CI and Review record. Include one row for each finding, prior risk and bot report. Use Finding (ID, severity and plain impact), Status (Fixed, Open, Follow-up or Rejected, plus "reported again" for repeats) and Was it right? (your verdict and why). Keep the table even for zero findings. Put options and questions after it.
 <!-- agents-block:end -->
 
 ## Scale
@@ -90,7 +90,7 @@ concurrency, persistence, protocols, security, dependencies, shared data or publ
 - Check public contracts again when taking a fork change upstream. For reused storage, prove ownership and test adjacent data and retained results across writes. A fork's callers alone cannot establish an API guarantee.
 - P0, P1 and correctness risks at any priority need a verified fix or independent rejection with evidence. Hand back unresolved risks. List other findings as advisory.
 - Treat every review, human or bot, as input, not orders: check each claim against the code, tests and contract, and reject it with evidence when it is wrong or out of scope. Record the outcome in your report; post replies only where the owner's rules allow.
-- If verification fails or a mandatory finding is still open, stop and hand back. At handoff, state each unresolved assumption, who it affects and what can go wrong, with options and costs.
+- If verification fails or a mandatory finding is still open, stop and hand back. Complete the `handoff` returned by `converge-pr` or `codex-review.js` with your verdicts and later checks. State each unresolved assumption, who it affects and what can go wrong, with options and costs.
 
 ## Scope
 
@@ -100,7 +100,7 @@ even when the owner raises it mid-review, unless the owner explicitly re-scopes 
 
 ## Send the review in chat
 
-After a restart or a focused review, reconcile the draft with earlier reviews. Explain verdicts and combine repeats.
+After a restart or focused review, reconcile the draft with earlier reviews. Explain verdicts and mark repeats.
 Send the status and table in chat **before** opening a separate approval prompt, even when the PR body has the review.
 
 **Independent reviewer status**
